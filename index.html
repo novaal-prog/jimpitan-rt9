@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitoring Uang Jimpitan RT 9</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: white;
+      padding: 20px 16px 64px;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+    .header-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .title-group h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; }
+    .title-group p { font-size: 0.85rem; opacity: 0.9; margin-top: 2px; }
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
+    .dot.offline { background: #fbbf24; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    /* Stats Cards */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px; margin-top: -42px; margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--card); border-radius: 14px; padding: 18px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05); border: 1px solid var(--border);
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); font-weight: 700; letter-spacing: 0.02em; }
+    .stat-value { font-size: 1.55rem; font-weight: 800; color: var(--text); margin-top: 6px; }
+    .stat-card.highlight { border-left: 4px solid var(--primary); }
+    .stat-card.highlight .stat-value { color: var(--primary); }
+
+    /* Main Grid */
+    .main-grid { display: grid; grid-template-columns: 360px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 880px) { .main-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card); border-radius: 14px; padding: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .card-title { font-size: 1rem; font-weight: 700; }
+
+    /* Forms */
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 6px; color: #334155; }
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 9px;
+      font-size: 0.9rem; outline: none; transition: border-color 0.2s; background: white;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+    .date-preview {
+      display: flex; gap: 8px; margin-top: 6px; font-size: 0.76rem; color: var(--primary-dark);
+      background: var(--primary-light); padding: 6px 10px; border-radius: 7px; font-weight: 600;
+    }
+    .quick-nominals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+    .chip-btn {
+      background: #f8fafc; border: 1px solid #cbd5e1; padding: 6px; border-radius: 7px;
+      font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: 0.15s;
+    }
+    .chip-btn:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 16px; border-radius: 9px; font-size: 0.85rem; font-weight: 700;
+      border: none; cursor: pointer; transition: 0.15s; text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: white; width: 100%; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-secondary { background: white; color: var(--text); border: 1px solid #cbd5e1; }
+    .btn-secondary:hover { background: #f8fafc; }
+    .btn-light { background: rgba(255,255,255,0.18); color: white; border: 1px solid rgba(255,255,255,0.3); }
+    .btn-light:hover { background: rgba(255,255,255,0.28); }
+    .btn-danger-sm {
+      background: #fee2e2; color: var(--danger); padding: 4px 8px; border-radius: 6px;
+      font-size: 0.75rem; font-weight: 700; border: none; cursor: pointer;
+    }
+
+    /* Filters & Table */
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 14px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; font-weight: 700; color: #475569; white-space: nowrap; }
+    tr:hover td { background: #f8fafc; }
+    .nominal-cell { font-weight: 700; color: var(--primary-dark); white-space: nowrap; }
+    tfoot td { background: #f0fdfa; font-weight: 800; color: var(--primary-dark); border-top: 2px solid var(--primary); }
+
+    /* Warga Tags */
+    .warga-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; max-height: 200px; overflow-y: auto; }
+    .warga-tag {
+      display: inline-flex; align-items: center; gap: 6px; background: #f1f5f9;
+      padding: 5px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+    }
+    .warga-tag button {
+      background: none; border: none; color: var(--danger); font-weight: 800; cursor: pointer; font-size: 0.95rem;
+    }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.active { display: flex; }
+    .modal { background: white; border-radius: 14px; max-width: 480px; width: 100%; padding: 22px; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: white;
+      padding: 12px 18px; border-radius: 10px; font-size: 0.85rem; font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15); transform: translateY(100px); opacity: 0; transition: 0.3s; z-index: 60;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container">
+      <div class="header-top">
+        <div class="title-group">
+          <h1>Monitoring Uang Jimpitan RT 9</h1>
+          <p>Transparansi Kas &amp; Setoran Warga • Terhubung Google Sheets</p>
+        </div>
+        <div class="header-actions">
+          <div class="status-badge" id="syncBadge">
+            <span class="dot" id="syncDot"></span>
+            <span id="syncText">Menghubungkan Google Sheets...</span>
+          </div>
+          <button class="btn btn-light" onclick="syncFromSheets()">↻ Refresh Data</button>
+          <a class="btn btn-light" href="https://docs.google.com/spreadsheets/d/14KlBLtghOVrxvV7wgqdrL2seqJYEE20uNStbPl-6DfM/edit" target="_blank" rel="noopener">📊 Buka Spreadsheet</a>
+          <button class="btn btn-light" onclick="openModal()" title="Pengaturan URL Script">⚙</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Ringkasan Total Uang -->
+    <div class="stats-grid">
+      <div class="stat-card highlight">
+        <div class="stat-label">TOTAL UANG JIMPITAN (KESELURUHAN)</div>
+        <div class="stat-value" id="totalSemua">Rp 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">TOTAL BULAN INI</div>
+        <div class="stat-value" id="totalBulanIni">Rp 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">MASUK HARI INI</div>
+        <div class="stat-value" id="totalHariIni">Rp 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">TOTAL HASIL FILTER TABEL</div>
+        <div class="stat-value" id="totalFilter">Rp 0</div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <!-- Kolom Kiri: Input & Data Warga -->
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Input Uang Masuk</h2>
+          </div>
+          <form id="formInput" onsubmit="handleTambahTransaksi(event)">
+            <div class="form-group">
+              <label for="inputTanggal">Tanggal Setoran</label>
+              <input type="date" id="inputTanggal" required onchange="updateDatePreview()" />
+              <div class="date-preview" id="datePreview">
+                Tanggal: - | Bulan: - | Tahun: -
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="inputWarga">Nama Warga RT 9</label>
+              <select id="inputWarga" required></select>
+            </div>
+
+            <div class="form-group">
+              <label for="inputNominal">Nominal Uang Masuk (Rp)</label>
+              <input type="number" id="inputNominal" placeholder="Contoh: 2000" min="100" step="100" required />
+              <div class="quick-nominals">
+                <button type="button" class="chip-btn" onclick="setNominal(500)">Rp 500</button>
+                <button type="button" class="chip-btn" onclick="setNominal(1000)">Rp 1.000</button>
+                <button type="button" class="chip-btn" onclick="setNominal(2000)">Rp 2.000</button>
+                <button type="button" class="chip-btn" onclick="setNominal(5000)">Rp 5.000</button>
+                <button type="button" class="chip-btn" onclick="setNominal(10000)">Rp 10.000</button>
+                <button type="button" class="chip-btn" onclick="setNominal(20000)">Rp 20.000</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="inputKet">Keterangan (Opsional)</label>
+              <input type="text" id="inputKet" placeholder="Contoh: Jimpitan rutin / rapel 3 hari" />
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="btnSubmit">+ Simpan Uang Masuk</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Daftar Warga RT 9 (<span id="jumlahWarga">0</span>)</h2>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="namaWargaBaru" placeholder="Tambah nama warga baru..." />
+            <button type="button" class="btn btn-secondary" onclick="handleTambahWarga()">Tambah</button>
+          </div>
+          <div class="warga-list" id="wargaList"></div>
+        </div>
+      </div>
+
+      <!-- Kolom Kanan: Tabel Riwayat & Ekspor Bukti -->
+      <div>
+        <div class="card">
+          <div class="card-header" style="flex-wrap: wrap; gap: 10px;">
+            <h2 class="card-title">Riwayat Uang Masuk &amp; Bukti Spreadsheet</h2>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-secondary" onclick="exportToExcel()">📥 Unduh Bukti Excel (.xls)</button>
+              <button class="btn btn-secondary" onclick="exportToCSV()">📄 Unduh CSV</button>
+            </div>
+          </div>
+
+          <!-- Filter Tanggal, Bulan, Tahun, Warga -->
+          <div class="filters">
+            <select id="filterTanggal" onchange="renderTabel()">
+              <option value="">Semua Tanggal</option>
+            </select>
+            <select id="filterBulan" onchange="renderTabel()">
+              <option value="">Semua Bulan</option>
+              <option value="1">Januari</option>
+              <option value="2">Februari</option>
+              <option value="3">Maret</option>
+              <option value="4">April</option>
+              <option value="5">Mei</option>
+              <option value="6">Juni</option>
+              <option value="7">Juli</option>
+              <option value="8">Agustus</option>
+              <option value="9">September</option>
+              <option value="10">Oktober</option>
+              <option value="11">November</option>
+              <option value="12">Desember</option>
+            </select>
+            <select id="filterTahun" onchange="renderTabel()">
+              <option value="">Semua Tahun</option>
+            </select>
+            <select id="filterWarga" onchange="renderTabel()">
+              <option value="">Semua Warga</option>
+            </select>
+            <button class="btn btn-secondary" onclick="resetFilter()">Reset</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Tanggal</th>
+                  <th>Bulan</th>
+                  <th>Tahun</th>
+                  <th>Nama Warga</th>
+                  <th>Nominal</th>
+                  <th>Keterangan</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tabelBody"></tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="5">JUMLAH TOTAL UANG MASUK (SESUAI FILTER)</td>
+                  <td colspan="3" id="tabelTotalFooter">Rp 0</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Pengaturan URL Google Apps Script -->
+  <div class="modal-backdrop" id="configModal">
+    <div class="modal">
+      <h3 style="margin-bottom:8px;">Pengaturan URL Google Apps Script</h3>
+      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">
+        URL Google Apps Script sudah terpasang secara bawaan. Ubah hanya jika kamu membuat deployment Apps Script baru.
+      </p>
+      <div class="form-group">
+        <label>URL Google Apps Script (/exec)</label>
+        <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/...../exec" />
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn btn-secondary" onclick="resetDefaultUrl()">Reset Bawaan</button>
+        <button class="btn btn-secondary" onclick="closeModal()">Batal</button>
+        <button class="btn btn-primary" style="width:auto;" onclick="saveScriptUrl()">Simpan &amp; Sinkronkan</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz6IyCWCq16JPQh95VZLl6pWwNIDN1uFgLJZKGe8ggLxfdM6NoLXSXByXLSIjaxv9Ukeg/exec";
+
+    const NAMA_BULAN = ["", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+    let state = {
+      scriptUrl: localStorage.getItem("rt9_script_url") || DEFAULT_SCRIPT_URL,
+      warga: JSON.parse(localStorage.getItem("rt9_warga")) || ["Bapak Ahmad", "Bapak Budi", "Bapak Cahyo", "Bapak Dedi", "Ibu Siti"],
+      transaksi: JSON.parse(localStorage.getItem("rt9_transaksi")) || []
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function formatRupiah(angka) {
+      return "Rp " + Number(angka || 0).toLocaleString("id-ID");
+    }
+
+    function saveLocal() {
+      localStorage.setItem("rt9_warga", JSON.stringify(state.warga));
+      localStorage.setItem("rt9_transaksi", JSON.stringify(state.transaksi));
+    }
+
+    function updateConnectionUI(connected, loading = false) {
+      const dot = document.getElementById("syncDot");
+      const text = document.getElementById("syncText");
+      if (loading) {
+        dot.classList.remove("offline");
+        text.textContent = "Menyinkronkan ke Google Sheets...";
+      } else if (connected && state.scriptUrl) {
+        dot.classList.remove("offline");
+        text.textContent = "Terhubung Google Sheets • Sinkron";
+      } else {
+        dot.classList.add("offline");
+        text.textContent = "Mode Lokal (Cek Koneksi Internet)";
+      }
+    }
+
+    function initDate() {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, "0");
+      const dd = String(today.getDate()).padStart(2, "0");
+      document.getElementById("inputTanggal").value = `${yyyy}-${mm}-${dd}`;
+      updateDatePreview();
+
+      const fTgl = document.getElementById("filterTanggal");
+      for (let i = 1; i <= 31; i++) {
+        fTgl.innerHTML += `<option value="${i}">Tanggal ${i}</option>`;
+      }
+    }
+
+    function updateDatePreview() {
+      const val = document.getElementById("inputTanggal").value;
+      if (!val) return;
+      const [tahun, bulan, tanggal] = val.split("-").map(Number);
+      document.getElementById("datePreview").textContent =
+        `Tanggal: ${tanggal} | Bulan: ${NAMA_BULAN[bulan]} (${bulan}) | Tahun: ${tahun}`;
+    }
+
+    function setNominal(val) {
+      document.getElementById("inputNominal").value = val;
+    }
+
+    async function syncFromSheets() {
+      if (!state.scriptUrl) {
+        updateConnectionUI(false);
+        renderAll();
+        return;
+      }
+      updateConnectionUI(true, true);
+      try {
+        const res = await fetch(state.scriptUrl, { redirect: "follow" });
+        const json = await res.json();
+        if (json.status === "success") {
+          state.transaksi = (json.transaksi || []).reverse();
+          if (json.warga && json.warga.length > 0) {
+            state.warga = json.warga;
+          }
+          saveLocal();
+          updateConnectionUI(true, false);
+          renderAll();
+          showToast("Data berhasil disinkronkan dari Google Sheets!");
+        }
+      } catch (err) {
+        updateConnectionUI(false, false);
+        showToast("Gagal menarik data Sheets, menampilkan data lokal.");
+        renderAll();
+      }
+    }
+
+    async function postToSheets(payload) {
+      if (!state.scriptUrl) return;
+      updateConnectionUI(true, true);
+      try {
+        await fetch(state.scriptUrl, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        updateConnectionUI(true, false);
+      } catch (err) {
+        updateConnectionUI(false, false);
+        showToast("Tersimpan lokal, namun gagal kirim ke Sheets.");
+      }
+    }
+
+    async function handleTambahTransaksi(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btnSubmit");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+
+      const tglVal = document.getElementById("inputTanggal").value;
+      const [tahun, bulan, tanggal] = tglVal.split("-").map(Number);
+      const nama = document.getElementById("inputWarga").value;
+      const nominal = Number(document.getElementById("inputNominal").value);
+      const keterangan = document.getElementById("inputKet").value.trim() || "-";
+
+      const item = {
+        id: "JMP-" + Date.now(),
+        tanggalLengkap: tglVal,
+        tanggal,
+        bulan,
+        tahun,
+        nama,
+        nominal,
+        keterangan
+      };
+
+      state.transaksi.unshift(item);
+      saveLocal();
+      renderAll();
+
+      document.getElementById("inputNominal").value = "";
+      document.getElementById("inputKet").value = "";
+      showToast(`Setoran ${nama} (${formatRupiah(nominal)}) tercatat di Sheets!`);
+
+      await postToSheets({ action: "add_transaksi", data: item });
+      btn.disabled = false;
+      btn.textContent = "+ Simpan Uang Masuk";
+    }
+
+    async function hapusTransaksi(id) {
+      if (!confirm("Hapus catatan uang masuk ini dari web & Google Sheets?")) return;
+      state.transaksi = state.transaksi.filter(t => t.id !== id);
+      saveLocal();
+      renderAll();
+      showToast("Catatan dihapus.");
+      await postToSheets({ action: "delete_transaksi", id });
+    }
+
+    async function handleTambahWarga() {
+      const input = document.getElementById("namaWargaBaru");
+      const nama = input.value.trim();
+      if (!nama) return;
+      if (state.warga.includes(nama)) {
+        showToast("Nama warga sudah ada.");
+        return;
+      }
+      state.warga.push(nama);
+      state.warga.sort();
+      saveLocal();
+      input.value = "";
+      renderWarga();
+      showToast(`${nama} ditambahkan ke daftar warga.`);
+      await postToSheets({ action: "add_warga", nama });
+    }
+
+    async function hapusWarga(nama) {
+      if (!confirm(`Hapus ${nama} dari daftar warga?`)) return;
+      state.warga = state.warga.filter(w => w !== nama);
+      saveLocal();
+      renderWarga();
+      await postToSheets({ action: "delete_warga", nama });
+    }
+
+    function renderWarga() {
+      const selectInput = document.getElementById("inputWarga");
+      const selectFilter = document.getElementById("filterWarga");
+      const listEl = document.getElementById("wargaList");
+
+      document.getElementById("jumlahWarga").textContent = state.warga.length;
+
+      selectInput.innerHTML = state.warga.map(w => `<option value="${w}">${w}</option>`).join("");
+      const currentFilter = selectFilter.value;
+      selectFilter.innerHTML = `<option value="">Semua Warga</option>` +
+        state.warga.map(w => `<option value="${w}" ${w === currentFilter ? "selected" : ""}>${w}</option>`).join("");
+
+      listEl.innerHTML = state.warga.map(w => `
+        <span class="warga-tag">${w} <button type="button" onclick="hapusWarga('${w.replace(/'/g, "\\'")}')">&times;</button></span>
+      `).join("");
+    }
+
+    function updateFilterTahunOptions() {
+      const selectTahun = document.getElementById("filterTahun");
+      const current = selectTahun.value;
+      const years = [...new Set([new Date().getFullYear(), ...state.transaksi.map(t => t.tahun)])].sort((a, b) => b - a);
+      selectTahun.innerHTML = `<option value="">Semua Tahun</option>` +
+        years.map(y => `<option value="${y}" ${String(y) === current ? "selected" : ""}>Tahun ${y}</option>`).join("");
+    }
+
+    function getFilteredData() {
+      const fTgl = document.getElementById("filterTanggal").value;
+      const fBln = document.getElementById("filterBulan").value;
+      const fThn = document.getElementById("filterTahun").value;
+      const fWrg = document.getElementById("filterWarga").value;
+
+      return state.transaksi.filter(t => {
+        if (fTgl && String(t.tanggal) !== fTgl) return false;
+        if (fBln && String(t.bulan) !== fBln) return false;
+        if (fThn && String(t.tahun) !== fThn) return false;
+        if (fWrg && t.nama !== fWrg) return false;
+        return true;
+      });
+    }
+
+    function renderTabel() {
+      const tbody = document.getElementById("tabelBody");
+      const filtered = getFilteredData();
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#64748b; padding:24px;">Belum ada data uang masuk sesuai filter.</td></tr>`;
+      } else {
+        tbody.innerHTML = filtered.map((t, idx) => `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${t.tanggal}</td>
+            <td>${NAMA_BULAN[t.bulan] || t.bulan}</td>
+            <td>${t.tahun}</td>
+            <td><strong>${t.nama}</strong></td>
+            <td class="nominal-cell">${formatRupiah(t.nominal)}</td>
+            <td>${t.keterangan || "-"}</td>
+            <td><button class="btn-danger-sm" onclick="hapusTransaksi('${t.id}')">Hapus</button></td>
+          </tr>
+        `).join("");
+      }
+
+      const totalFiltered = filtered.reduce((sum, t) => sum + Number(t.nominal), 0);
+      document.getElementById("tabelTotalFooter").textContent = formatRupiah(totalFiltered);
+      document.getElementById("totalFilter").textContent = formatRupiah(totalFiltered);
+    }
+
+    function renderStats() {
+      const today = new Date();
+      const curD = today.getDate();
+      const curM = today.getMonth() + 1;
+      const curY = today.getFullYear();
+
+      let totalSemua = 0, totalBulan = 0, totalHari = 0;
+      state.transaksi.forEach(t => {
+        const nom = Number(t.nominal);
+        totalSemua += nom;
+        if (t.bulan === curM && t.tahun === curY) {
+          totalBulan += nom;
+          if (t.tanggal === curD) totalHari += nom;
+        }
+      });
+
+      document.getElementById("totalSemua").textContent = formatRupiah(totalSemua);
+      document.getElementById("totalBulanIni").textContent = formatRupiah(totalBulan);
+      document.getElementById("totalHariIni").textContent = formatRupiah(totalHari);
+    }
+
+    function resetFilter() {
+      document.getElementById("filterTanggal").value = "";
+      document.getElementById("filterBulan").value = "";
+      document.getElementById("filterTahun").value = "";
+      document.getElementById("filterWarga").value = "";
+      renderTabel();
+    }
+
+    function renderAll() {
+      renderWarga();
+      updateFilterTahunOptions();
+      renderStats();
+      renderTabel();
+    }
+
+    function exportToExcel() {
+      const filtered = getFilteredData();
+      const total = filtered.reduce((s, t) => s + Number(t.nominal), 0);
+      let rows = filtered.map((t, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${t.tanggal}</td>
+          <td>${NAMA_BULAN[t.bulan]}</td>
+          <td>${t.tahun}</td>
+          <td>${t.nama}</td>
+          <td>${t.nominal}</td>
+          <td>${t.keterangan || "-"}</td>
+        </tr>
+      `).join("");
+
+      const html = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
+        <head><meta charset="UTF-8"></head>
+        <body>
+          <h3>LAPORAN BUKTI PEMASUKAN UANG JIMPITAN RT 9</h3>
+          <p>Dicetak pada: ${new Date().toLocaleDateString("id-ID")}</p>
+          <table border="1">
+            <thead>
+              <tr style="background:#0f766e;color:white;font-weight:bold;">
+                <th>No</th><th>Tanggal</th><th>Bulan</th><th>Tahun</th><th>Nama Warga</th><th>Nominal (Rp)</th><th>Keterangan</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+            <tfoot>
+              <tr style="font-weight:bold;background:#ccfbf1;">
+                <td colspan="5">JUMLAH TOTAL UANG MASUK</td>
+                <td>${total}</td>
+                <td>${formatRupiah(total)}</td>
+              </tr>
+            </tfoot>
+          </table>
+          <br><br>
+          <table>
+            <tr><td colspan="3">Mengetahui,</td><td></td><td colspan="3">Bendahara RT 9,</td></tr>
+            <tr><td colspan="3">Ketua RT 9</td><td></td><td colspan="3"></td></tr>
+            <tr><td colspan="7"><br><br><br></td></tr>
+            <tr><td colspan="3">( ______________________ )</td><td></td><td colspan="3">( ______________________ )</td></tr>
+          </table>
+        </body>
+        </html>
+      `;
+      const blob = new Blob([html], { type: "application/vnd.ms-excel" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `Bukti_Jimpitan_RT9_${new Date().toISOString().slice(0,10)}.xls`;
+      a.click();
+    }
+
+    function exportToCSV() {
+      const filtered = getFilteredData();
+      const total = filtered.reduce((s, t) => s + Number(t.nominal), 0);
+      let csv = "No,Tanggal,Bulan,Tahun,Nama Warga,Nominal,Keterangan\n";
+      filtered.forEach((t, i) => {
+        csv += `${i + 1},${t.tanggal},${NAMA_BULAN[t.bulan]},${t.tahun},"${t.nama}",${t.nominal},"${t.keterangan || "-"}"\n`;
+      });
+      csv += `,,,,JUMLAH TOTAL,${total},\n`;
+
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `Bukti_Jimpitan_RT9_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    }
+
+    function openModal() {
+      document.getElementById("scriptUrlInput").value = state.scriptUrl;
+      document.getElementById("configModal").classList.add("active");
+    }
+    function closeModal() {
+      document.getElementById("configModal").classList.remove("active");
+    }
+    function resetDefaultUrl() {
+      document.getElementById("scriptUrlInput").value = DEFAULT_SCRIPT_URL;
+    }
+    function saveScriptUrl() {
+      const url = document.getElementById("scriptUrlInput").value.trim() || DEFAULT_SCRIPT_URL;
+      state.scriptUrl = url;
+      localStorage.setItem("rt9_script_url", url);
+      closeModal();
+      syncFromSheets();
+    }
+
+    initDate();
+    renderAll();
+    syncFromSheets();
+  </script>
+</body>
+</html>
